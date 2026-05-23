@@ -1,0 +1,2 @@
+run_id,generated_at,best_model,best_accuracy,best_precision_spam,best_recall_spam,best_f1_spam,best_roc_auc,best_average_precision,train_size,test_size,modeling_rows,model_path,report_path
+20260523_025655,2026-05-23 02:56:55,LinearSVC_balanced,0.9903381642512077,0.984,0.9389312977099237,0.9609375,0.9959805444842262,0.9866819764764553,4136,1035,5171,models/sms_spam_classifier.joblib,reports/treinamento_modelo.pdf
