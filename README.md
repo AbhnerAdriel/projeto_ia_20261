@@ -1,54 +1,60 @@
 # Projeto IA - Detecção de SPAM em Mensagens
 
-**Etapa do projeto:** Treinamento do modelo  
-**Tema:** Classificação automática de mensagens SMS como `spam` ou `ham`  
-**Dataset Inicial:** SMS Spam Collection - UCI Machine Learning Repository  
-**Aluno:** Abhner Adriel Cristóvão Silva - Ciência da Computação
+**Tema:** classificação automática de mensagens SMS como `spam` ou `ham`  
+**Área:** Processamento de Linguagem Natural (PLN)  
+**Dataset:** SMS Spam Collection - UCI Machine Learning Repository  
+**Aluno:** Abhner Adriel Cristóvão Silva - aacs2@cin.ufpe.br
 
-Este projeto implementa a etapa de **Treinamento do modelo** do Projeto Prático da disciplina de Inteligência Artificial. A proposta é treinar modelos de aprendizado de máquina capazes de classificar mensagens SMS como mensagens legítimas (`ham`) ou mensagens indesejadas/suspeitas (`spam`).
+Este projeto implementa uma solução prática de Inteligência Artificial para identificar mensagens SMS suspeitas. O modelo recebe uma mensagem de texto e retorna se ela parece ser uma mensagem comum (`ham`) ou uma mensagem indesejada/suspeita (`spam`).
 
-O foco desta versão é manter um fluxo completo, rastreável e fácil de analisar:
+A versão atual já contempla as etapas principais do projeto:
 
 ```text
-Treinou um novo modelo
-        ↓
-Salva o melhor modelo em models/sms_spam_classifier.joblib
-        ↓
-Salva métricas e registros em CSV para estudo e análise
-        ↓
-Permite comparar os modelos treinados
-        ↓
-Gera reports/treinamento_modelo.pdf com análises e registros
+Etapa 1 - Definição do problema e coleta de dados
+Etapa 2 - Treinamento, avaliação, comparação e salvamento do modelo
+Etapa 3 - Endpoint FastAPI para consumir o modelo treinado
+Etapa 4 - Frontend Streamlit para interagir com o modelo
 ```
 
 ---
 
 ## 1. O que este projeto faz
 
-O projeto executa uma tarefa de **Processamento de Linguagem Natural (PLN)** com **aprendizado supervisionado**.
-
-Na prática, ele realiza as seguintes atividades:
+O projeto executa uma tarefa de classificação de texto usando aprendizado supervisionado. Na prática, ele:
 
 1. carrega o dataset `SMSSpamCollection`;
-2. remove duplicatas exatas, quando configurado;
-3. separa os dados em treino e teste de forma estratificada;
-4. limpa e padroniza as mensagens SMS;
-5. transforma os textos em vetores numéricos usando **TF-IDF**;
-6. treina diferentes modelos de classificação;
-7. compara os modelos por métricas como acurácia, precisão, recall e F1-score;
-8. escolhe o melhor modelo priorizando o desempenho na classe `spam`;
-9. salva o modelo final em `.joblib`;
-10. atualiza arquivos `.csv` para análise e comparação histórica;
-11. gera automaticamente o PDF `reports/treinamento_modelo.pdf` com os resultados do treinamento.
-
-A etapa atual é executada por linha de comando. Ela ainda não é um site, endpoint ou frontend. Essas partes podem aparecer em etapas futuras do projeto.
+2. limpa e padroniza as mensagens SMS;
+3. transforma os textos em vetores numéricos usando **TF-IDF**;
+4. treina e compara modelos de classificação;
+5. salva o melhor modelo em `models/sms_spam_classifier.joblib`;
+6. salva métricas e registros em arquivos `.csv`, `.json` e `.pdf`;
+7. disponibiliza um endpoint com **FastAPI** para classificar novas mensagens;
+8. disponibiliza uma interface web simples com **Streamlit** para o usuário digitar uma mensagem e ver a previsão.
 
 ---
 
-## 2. Estrutura do projeto
+## 2. Fluxo geral da solução
 
 ```text
-Projeto IA - Detecção de SPAM em Mensagens/
+Usuário digita uma mensagem
+        ↓
+Frontend Streamlit envia a mensagem para o endpoint
+        ↓
+Endpoint FastAPI recebe a entrada em JSON
+        ↓
+Modelo treinado em .joblib processa a mensagem
+        ↓
+API retorna a previsão: ham ou spam
+        ↓
+Frontend mostra o resultado de forma simples
+```
+
+---
+
+## 3. Estrutura do projeto
+
+```text
+projeto_ia_20261-main/
 ├── data/
 │   └── raw/
 │       ├── SMSSpamCollection
@@ -70,6 +76,8 @@ Projeto IA - Detecção de SPAM em Mensagens/
 ├── src/
 │   └── sms_spam_ai/
 │       ├── __init__.py
+│       ├── api.py
+│       ├── frontend.py
 │       ├── preprocessing.py
 │       ├── train.py
 │       ├── predict.py
@@ -77,6 +85,8 @@ Projeto IA - Detecção de SPAM em Mensagens/
 ├── train_model.py
 ├── predict_message.py
 ├── compare_models.py
+├── run_api.py
+├── run_frontend.py
 ├── requirements.txt
 ├── pyproject.toml
 └── README.md
@@ -84,90 +94,65 @@ Projeto IA - Detecção de SPAM em Mensagens/
 
 ---
 
-## 3. Função de cada parte do projeto
+## 4. Função de cada parte importante
 
 | Arquivo ou pasta | Função |
 |---|---|
-| `data/raw/SMSSpamCollection` | Dataset usado no treinamento. Cada linha contém o rótulo (`ham` ou `spam`) e a mensagem SMS. |
-| `data/raw/readme` | Arquivo informativo original do dataset. |
-| `models/sms_spam_classifier.joblib` | Arquivo do melhor modelo treinado. É o artefato usado para classificar novas mensagens. |
-| `reports/treinamento_modelo.pdf` | Relatório gerado automaticamente após cada treinamento, contendo análises, métricas e registros da execução. |
-| `reports/metrics_summary.csv` | Métricas dos modelos treinados na execução atual. É substituído a cada novo treinamento. |
-| `reports/model_experiments_registry.csv` | Histórico acumulado de todos os modelos avaliados em todas as execuções. Permite comparar experimentos ao longo do tempo. |
-| `reports/model_runs_registry.csv` | Histórico acumulado do melhor modelo de cada execução. Serve para comparar o desempenho geral entre treinamentos. |
-| `reports/confusion_matrix_best_model.csv` | Matriz de confusão do melhor modelo da execução atual. |
-| `reports/classification_report_best_model.csv` | Precisão, recall e F1-score por classe do melhor modelo em formato CSV. |
-| `reports/classification_report_best_model.json` | Versão estruturada em JSON do relatório de classificação. |
-| `reports/training_metadata.json` | Metadados técnicos da execução, incluindo configuração, dataset, melhor modelo e caminhos dos artefatos. |
-| `reports/figures/metrics_comparison.png` | Gráfico comparando as métricas dos modelos da execução atual. |
-| `reports/figures/confusion_matrix_best_model.png` | Imagem da matriz de confusão do melhor modelo. |
-| `src/sms_spam_ai/preprocessing.py` | Código de limpeza e padronização das mensagens. |
-| `src/sms_spam_ai/train.py` | Código principal de treinamento, avaliação, salvamento de artefatos, atualização dos CSVs e geração do PDF. |
-| `src/sms_spam_ai/predict.py` | Código de predição de novas mensagens usando o modelo salvo. |
-| `src/sms_spam_ai/compare.py` | Código que lê os CSVs históricos e permite comparar modelos já treinados. |
-| `train_model.py` | Arquivo de entrada para iniciar o treinamento a partir da raiz do projeto. |
-| `predict_message.py` | Arquivo de entrada para classificar uma mensagem pelo terminal. |
-| `compare_models.py` | Arquivo de entrada para comparar modelos treinados usando os registros CSV. |
-| `requirements.txt` | Bibliotecas necessárias para executar o projeto. |
-| `pyproject.toml` | Configuração do pacote Python local. |
-| `README.md` | Guia explicativo do projeto. |
+| `data/raw/SMSSpamCollection` | Dataset usado no treinamento. Cada linha contém o rótulo e a mensagem SMS. |
+| `models/sms_spam_classifier.joblib` | Modelo treinado usado para classificar novas mensagens. |
+| `reports/treinamento_modelo.pdf` | Relatório gerado com análises e registros do treinamento. |
+| `reports/metrics_summary.csv` | Métricas dos modelos treinados na execução atual. |
+| `reports/model_experiments_registry.csv` | Histórico acumulado dos modelos avaliados. |
+| `reports/model_runs_registry.csv` | Histórico do melhor modelo de cada execução. |
+| `src/sms_spam_ai/preprocessing.py` | Limpeza e padronização das mensagens. |
+| `src/sms_spam_ai/train.py` | Treinamento, avaliação e salvamento dos artefatos. |
+| `src/sms_spam_ai/predict.py` | Funções de predição usando o modelo salvo. |
+| `src/sms_spam_ai/api.py` | API FastAPI com os endpoints `/`, `/health` e `/predict`. |
+| `src/sms_spam_ai/frontend.py` | Interface Streamlit para interagir com o modelo. |
+| `run_api.py` | Atalho para iniciar a API. |
+| `run_frontend.py` | Atalho para iniciar o frontend Streamlit. |
 
 ---
 
-## 4. Ambiente virtual obrigatório
+## 5. Preparar o ambiente
 
-Todos os comandos do projeto devem ser executados com o **ambiente virtual ativado**.
+Crie um ambiente virtual na raiz do projeto.
 
-Quando o ambiente virtual está ativo, normalmente aparece `(.venv)` no início da linha do terminal, por exemplo:
-
-```text
-(.venv) PS C:\Users\abhne\OneDrive\Desktop\Projeto IA - Detecção de SPAM em Mensagens>
-```
-
-Isso é importante porque as bibliotecas do projeto ficam instaladas dentro desse ambiente, evitando conflitos com outras instalações do Python.
-
-### Criar o ambiente virtual no Windows PowerShell
+### Windows PowerShell
 
 ```powershell
 python -m venv .venv
-```
-
-### Ativar o ambiente virtual no Windows PowerShell
-
-```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Se o PowerShell bloquear a ativação, use na sessão atual:
+Se o PowerShell bloquear a ativação, execute:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Criar e ativar no Prompt de Comando do Windows
+### Prompt de Comando do Windows
 
 ```bat
 python -m venv .venv
 .venv\Scripts\activate.bat
 ```
 
-### Criar e ativar no Linux/macOS
+### Linux/macOS
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Instalar as dependências
-
-Com o ambiente virtual ativado, rode:
+Depois, instale as dependências:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Opcionalmente, instale o projeto em modo editável:
+Opcionalmente, instale o pacote local em modo editável:
 
 ```bash
 python -m pip install -e .
@@ -175,7 +160,7 @@ python -m pip install -e .
 
 ---
 
-## 5. Como treinar novamente
+## 6. Como treinar novamente o modelo
 
 Com o ambiente virtual ativado, execute:
 
@@ -183,218 +168,189 @@ Com o ambiente virtual ativado, execute:
 python train_model.py --data-path data/raw/SMSSpamCollection --output-dir .
 ```
 
-Esse comando realiza o treinamento completo e atualiza os principais artefatos do projeto.
-
-Ao final, o terminal deve mostrar uma mensagem parecida com:
+Ao final do treinamento, o projeto atualiza o modelo e os relatórios:
 
 ```text
-Treinamento concluído com sucesso.
-ID da execução: 20260522_183000
-Melhor modelo: LinearSVC_balanced
-
-Resumo das métricas da execução atual:
-...
-
-Modelo salvo em: models/sms_spam_classifier.joblib
-Relatório PDF gerado em: reports/treinamento_modelo.pdf
-Registros CSV atualizados em: reports/model_experiments_registry.csv e reports/model_runs_registry.csv
-```
-
----
-
-## 6. O que é atualizado a cada treinamento
-
-Ao executar o treinamento, o projeto atualiza ou gera os seguintes arquivos:
-
-| Arquivo | Tipo | Atualização |
-|---|---|---|
-| `models/sms_spam_classifier.joblib` | Modelo executável | Substituído pelo melhor modelo da nova execução. |
-| `reports/metrics_summary.csv` | CSV | Substituído com as métricas da execução atual. |
-| `reports/model_experiments_registry.csv` | CSV | Recebe novas linhas com todos os modelos testados na execução. |
-| `reports/model_runs_registry.csv` | CSV | Recebe uma nova linha com o melhor modelo da execução. |
-| `reports/confusion_matrix_best_model.csv` | CSV | Substituído com a matriz de confusão do melhor modelo atual. |
-| `reports/classification_report_best_model.csv` | CSV | Substituído com o relatório por classe do melhor modelo atual. |
-| `reports/classification_report_best_model.json` | JSON | Substituído com os detalhes do relatório por classe. |
-| `reports/training_metadata.json` | JSON | Substituído com os metadados da execução atual. |
-| `reports/figures/metrics_comparison.png` | Imagem | Substituído com o gráfico da execução atual. |
-| `reports/figures/confusion_matrix_best_model.png` | Imagem | Substituído com a matriz de confusão visual. |
-| `reports/treinamento_modelo.pdf` | PDF | Substituído com o relatório analítico da execução atual. |
-
----
-
-## 7. Diferença entre o modelo `.joblib` e os arquivos `.csv`
-
-O arquivo `.joblib` salva o modelo treinado de verdade. Ele contém o pipeline usado para classificar mensagens novas:
-
-```text
-TextCleaner -> TfidfVectorizer -> Melhor classificador treinado
-```
-
-Os arquivos `.csv` não substituem o modelo. Eles servem para **registro, medição, análise e comparação**.
-
-Em outras palavras:
-
-```text
-.joblib = modelo pronto para uso
-.csv    = histórico, métricas e evidências para análise
-.pdf    = relatório interpretativo da execução
-```
-
----
-
-## 8. Como comparar modelos treinados
-
-Existem três níveis principais de comparação.
-
-### Comparar modelos da execução atual
-
-Abra:
-
-```text
+models/sms_spam_classifier.joblib
+reports/treinamento_modelo.pdf
 reports/metrics_summary.csv
-```
-
-Esse arquivo mostra o desempenho dos modelos treinados na execução mais recente, como:
-
-```text
-MultinomialNB
-ComplementNB
-LogisticRegression
-LinearSVC_balanced
-```
-
-As principais colunas são:
-
-| Coluna | Significado |
-|---|---|
-| `accuracy` | Percentual geral de acertos. |
-| `precision_spam` | Entre as mensagens previstas como spam, quantas eram realmente spam. |
-| `recall_spam` | Entre os spams reais, quantos o modelo encontrou. |
-| `f1_spam` | Equilíbrio entre precisão e recall da classe spam. |
-| `roc_auc` | Capacidade geral de separação entre ham e spam. |
-| `average_precision` | Métrica útil para avaliar desempenho em classe positiva desbalanceada. |
-
-### Comparar todos os modelos de todas as execuções
-
-Abra:
-
-```text
 reports/model_experiments_registry.csv
-```
-
-Esse é o arquivo mais completo para análise histórica. Ele acumula uma linha para cada modelo treinado em cada execução.
-
-Exemplo de uso:
-
-- verificar se o `LinearSVC_balanced` continua sendo o melhor;
-- comparar a evolução do `f1_spam` ao longo dos treinamentos;
-- identificar se alguma alteração de configuração melhorou ou piorou o desempenho.
-
-### Comparar o melhor modelo de cada execução
-
-Abra:
-
-```text
 reports/model_runs_registry.csv
+reports/training_metadata.json
 ```
-
-Esse arquivo é mais resumido. Ele guarda uma linha por execução, registrando apenas o melhor modelo daquela rodada.
-
-### Comparar pelo terminal
-
-Também é possível gerar uma comparação diretamente no terminal. Com o ambiente virtual ativado, rode:
-
-```bash
-python compare_models.py
-```
-
-Para mostrar menos ou mais registros, use:
-
-```bash
-python compare_models.py --top-n 5
-```
-
-Esse comando não treina novamente. Ele apenas lê os CSVs já salvos em `reports/` e mostra um resumo dos melhores resultados registrados.
 
 ---
 
-## 9. Como testar uma mensagem com o modelo treinado
+## 7. Como testar uma mensagem pelo terminal
 
-Com o ambiente virtual ativado, rode:
-
-```bash
-python predict_message.py --text "How can I help you?"
-```
-
-Exemplo com possível spam:
+Também é possível testar o modelo sem abrir API ou frontend:
 
 ```bash
-python predict_message.py --text "Congratulations! You won a free prize. Call now!"
+python predict_message.py --text "Congratulations! You won a free prize. Click here now."
 ```
 
-Exemplo com mensagem comum:
+Para saída mais técnica:
 
 ```bash
-python predict_message.py --text "Hey, man! Whats up!?"
+python predict_message.py --text "Congratulations! You won a free prize. Click here now." --json
 ```
 
-A saída aparece em formato amigável, por exemplo:
+---
+
+# Etapa 3 - Endpoint FastAPI
+
+A etapa 3 foi implementada com **FastAPI**. A API recebe uma mensagem em JSON, usa o modelo treinado e retorna a previsão.
+
+## 8. Como iniciar a API
+
+Na raiz do projeto, com o ambiente virtual ativado, rode:
+
+```bash
+python run_api.py
+```
+
+A API ficará disponível em:
 
 ```text
-====================================================================
-RESULTADO DA CLASSIFICAÇÃO
-====================================================================
-Mensagem analisada:
-  "Hey, man! Whats up!?"
-
-Classificação final: HAM (mensagem legítima)
-Pontuação aproximada de spam: 21.81%
-Margem interna do modelo: -1.2769
-
-Como interpretar:
-Margem negativa tende para HAM. Margem positiva tende para SPAM. Quanto
-mais distante de zero, mais firme tende a ser a decisão do modelo.
-
-Conclusão:
-O modelo entendeu que a mensagem parece normal, sem fortes sinais de spam.
-====================================================================
+http://127.0.0.1:8000
 ```
 
-Para obter a saída técnica em formato de dicionário, use:
+A documentação automática do FastAPI fica em:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+## 9. Endpoints disponíveis
+
+| Método | Rota | Função |
+|---|---|---|
+| `GET` | `/` | Mostra informações básicas da API. |
+| `GET` | `/health` | Verifica se a API está ativa e se o modelo foi encontrado. |
+| `POST` | `/predict` | Recebe uma mensagem e retorna a previsão do modelo. |
+
+## 10. Exemplo de requisição para `/predict`
+
+### JSON de entrada
+
+```json
+{
+  "message": "Congratulations! You won a free prize. Click here now."
+}
+```
+
+### JSON de saída esperado
+
+```json
+{
+  "message": "Congratulations! You won a free prize. Click here now.",
+  "prediction": "spam",
+  "is_spam": true,
+  "label_description": "Mensagem suspeita/indesejada",
+  "spam_probability": null,
+  "spam_score_margin": 0.23,
+  "spam_score_sigmoid_approx": 0.55,
+  "model_path": "models/sms_spam_classifier.joblib"
+}
+```
+
+Observação: quando o melhor modelo usa `LinearSVC`, o valor `spam_score_sigmoid_approx` é uma pontuação aproximada gerada a partir da margem interna do modelo. Ele ajuda na interpretação, mas não deve ser tratado como uma probabilidade perfeita.
+
+## 11. Testando a API pelo PowerShell
+
+Com a API aberta em outro terminal, execute:
+
+```powershell
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8000/predict" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body '{"message":"Congratulations! You won a free prize. Click here now."}'
+```
+
+## 12. Testando a API com curl
 
 ```bash
-python predict_message.py --text "Congratulations! You won a free prize. Call now!" --json
+curl -X POST "http://127.0.0.1:8000/predict" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Congratulations! You won a free prize. Click here now."}'
 ```
 
 ---
 
-## 10. Modelos avaliados
+# Etapa 4 - Frontend Streamlit
 
-O projeto compara os seguintes modelos:
+A etapa 4 foi implementada com **Streamlit**. A interface permite que o usuário digite uma mensagem SMS e visualize se o modelo classificou como `ham` ou `spam`.
 
-| Modelo | Propósito |
+## 13. Como iniciar o frontend
+
+Em um terminal, inicie primeiro a API:
+
+```bash
+python run_api.py
+```
+
+Em outro terminal, com o ambiente virtual ativado, inicie o frontend:
+
+```bash
+streamlit run run_frontend.py
+```
+
+O Streamlit abrirá uma página no navegador. Normalmente, ela fica em:
+
+```text
+http://localhost:8501
+```
+
+## 14. Como usar a interface
+
+1. Abra o frontend no navegador.
+2. Digite uma mensagem SMS no campo de texto.
+3. Clique em **Classificar mensagem**.
+4. Veja o resultado exibido na tela.
+
+A interface tenta consumir o endpoint FastAPI em:
+
+```text
+http://127.0.0.1:8000/predict
+```
+
+Caso a API não esteja aberta, o frontend possui uma opção de fallback para usar diretamente o modelo local salvo em `models/sms_spam_classifier.joblib`. Para a apresentação da etapa 4, o ideal é manter a API aberta e deixar o frontend consumindo o endpoint.
+
+---
+
+## 15. Dependências principais
+
+As bibliotecas usadas no projeto estão em `requirements.txt`. As principais são:
+
+| Biblioteca | Uso |
 |---|---|
-| `MultinomialNB` | Baseline probabilístico muito usado em classificação de texto. |
-| `ComplementNB` | Variante do Naive Bayes útil em bases desbalanceadas. |
-| `LogisticRegression` | Modelo linear interpretável e forte para dados vetorizados por TF-IDF. |
-| `LinearSVC_balanced` | SVM linear com pesos balanceados para lidar melhor com a classe spam. |
-
-O melhor modelo é escolhido priorizando o `f1_spam`, pois o dataset é desbalanceado e a classe `spam` é a mais importante para a aplicação.
-
----
-
-## 11. Observação sobre idioma
-
-O dataset SMS Spam Collection é composto por mensagens em inglês. Por isso, o modelo tende a funcionar melhor com mensagens nesse idioma.
-
-Ele aceita mensagens em português, mas a classificação pode ser menos confiável, pois o vocabulário e os padrões aprendidos pelo modelo vêm majoritariamente de textos em inglês.
+| `pandas` | Leitura e manipulação dos dados. |
+| `scikit-learn` | Treinamento, vetorização TF-IDF e classificação. |
+| `joblib` | Salvamento e carregamento do modelo. |
+| `matplotlib` | Geração dos gráficos do relatório. |
+| `reportlab` | Geração do PDF de treinamento. |
+| `fastapi` | Criação do endpoint da etapa 3. |
+| `uvicorn` | Servidor usado para rodar a API FastAPI. |
+| `streamlit` | Interface web simples da etapa 4. |
+| `requests` | Comunicação do frontend com o endpoint. |
 
 ---
 
-## 12. Comando para sair do ambiente virtual
+## 16. Ordem recomendada para apresentar o projeto
 
-Quando terminar de usar o projeto, você pode sair do ambiente virtual com:
+Para demonstrar as etapas 3 e 4, siga esta ordem:
 
-```bash
-deactivate
-```
+1. Explique rapidamente que o modelo já foi treinado e salvo em `models/sms_spam_classifier.joblib`.
+2. Abra a API com `python run_api.py`.
+3. Mostre a documentação em `http://127.0.0.1:8000/docs`.
+4. Faça uma requisição de teste no endpoint `/predict`.
+5. Abra o frontend com `streamlit run run_frontend.py`.
+6. Digite uma mensagem normal e uma mensagem suspeita.
+7. Mostre que o frontend recebe e exibe a previsão do modelo.
+
+---
+
+## 17. Observação importante
+
+A API criada é propositalmente simples, como solicitado para a etapa do projeto. Ela não possui autenticação, banco de dados, painel administrativo ou cadastro de usuários. O foco é apenas disponibilizar um endpoint funcional para consumir o modelo treinado e uma interface simples para o usuário testar previsões.
